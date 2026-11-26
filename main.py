@@ -17,11 +17,14 @@ def main(path=OUTPUT):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(EMOJI)
-    with open(path, encoding="utf-8") as f:
-        written = f.read()
+    with open(path, "rb") as f:
+        raw = f.read()
+    if raw != EMOJI.encode("utf-8"):
+        raise SystemExit("entry bytes differ from the chosen emoji")
+    written = raw.decode("utf-8")
     if len(written) != 1 or written.isspace():
         raise SystemExit("entry must be exactly one emoji, got %r" % written)
-    print("wrote %s to %s" % (written, path))
+    print("wrote %s to %s (%d bytes)" % (written, path, len(raw)))
 
 
 if __name__ == "__main__":
